@@ -10,7 +10,7 @@ import { haptic, chime, keepAwake, isIOS } from './platform/platform.js';
 import { openCalibration, micError } from './ui/calibrate.js';
 import { openPicker, openTarget, openSettings, openHistory, openAbout, openInstall, openOnboarding } from './ui/sheets.js';
 
-export const VERSION = 'v0.4 · 14 Dec';
+export const VERSION = 'v0.5 · 14 Dec';
 // How much closer a sound must be to your dhikr than to your "not this" examples to count.
 const VERIFY = { strict: 0.7, balanced: 0.8, relaxed: 0.9 };
 const store = new Store(window.localStorage);

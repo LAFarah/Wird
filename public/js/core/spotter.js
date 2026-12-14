@@ -68,6 +68,7 @@ class SpringMatcher {
     this.cls = cls;
     this.eps = eps;              // per-frame cost threshold
     this.epsAbs = eps * this.m;
+    this.loose = 1;
     this.d = new Float64Array(this.m + 1).fill(Infinity);
     this.s = new Int32Array(this.m + 1);
     this.d2 = new Float64Array(this.m + 1);
@@ -109,6 +110,20 @@ class SpringMatcher {
     this.d = dCur; this.s = sCur; this.d2 = dPrev; this.s2 = sPrev;
     return out;
   }
+
+  setLoose(f) { this.loose = f; this.epsAbs = this.eps * this.m * f; }
+
+  // Is this template part-way through matching something that began near frame ts0?
+  // Used when one dhikr starts with another (SubhanAllah → SubhanAllahi wa bihamdihi):
+  // the short match must wait until we know whether the long one is being said.
+  inProgress(ts0, slack = 10) {
+    if (this.dmin <= this.epsAbs && Math.abs(this.ts - ts0) <= slack) return true; // found, not yet reported
+    const d = this.d, s = this.s;
+    for (let i = 2; i < this.m; i++) {
+      if (Math.abs(s[i] - ts0) <= slack && d[i] <= this.eps * this.loose * i * 1.3) return true;
+    }
+    return false;
+  }
 }
 
 const overlap = (a, b) => {
@@ -116,6 +131,9 @@ const overlap = (a, b) => {
   if (inter <= 0) return 0;
   return inter / Math.min(a.te - a.ts + 1, b.te - b.ts + 1);
 };
+
+// a is a longer phrase that contains b (e.g. "SubhanAllahi wa bihamdihi" contains "SubhanAllah").
+const contains = (a, b) => (a.te - a.ts) > 1.25 * (b.te - b.ts) && overlap(a, b) > 0.7;
 
 // Runs all templates of all classes and fuses their matches into counts.
 export class Spotter {
@@ -126,6 +144,12 @@ export class Spotter {
     classes.forEach((c, ci) => c.templates.forEach((T, ti) => this.matchers.push(new SpringMatcher(T, ci, c.epsT ? c.epsT[ti] : c.eps))));
     this.hold = holdFrames;
     this.minVoiced = minVoiced;
+    // Typical template length per class, and the matchers of clearly longer classes that a
+    // match of this class could turn out to be the start of.
+    const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] || 0; };
+    const lens = classes.map((c) => med(c.templates.map((T) => T.length)));
+    this.longer = lens.map((L, ci) => this.matchers.filter((mt) => mt.cls !== ci && mt.m > 1.25 * L));
+    this.maxWait = Math.max(0, ...this.matchers.map((mt) => Math.ceil(mt.m * MAX_LEN)));
     this.pending = [];
     this.last = null;
     this.voiced = new Uint8Array(4096);
@@ -141,6 +165,9 @@ export class Spotter {
     return (b - a) / (te - ts + 1);
   }
 
+  // f(classIndex) → threshold multiplier (1 = as calibrated).
+  setLooseness(f) { for (const mt of this.matchers) mt.setLoose(f(mt.cls)); }
+
   // x: normalised feature vector; voiced: bool. Returns finalised detections.
   push(x, t, voiced) {
     this.cum += voiced ? 1 : 0;
@@ -151,8 +178,12 @@ export class Spotter {
     }
     const done = [];
     this.pending = this.pending.filter((p) => {
-      if (t - p.te > this.hold) { done.push(p); return false; }
-      return true;
+      const waited = t - p.te;
+      if (waited <= this.hold) return true;
+      // A longer dhikr that starts the same way may still be being said: wait for it.
+      if (waited < this.maxWait && this.longer[p.cls].some((mt) => mt.inProgress(p.ts))) return true;
+      done.push(p);
+      return false;
     });
     done.sort((a, b) => a.te - b.te);
     const out = [];
@@ -169,7 +200,9 @@ export class Spotter {
     if (this.last && overlap(c, this.last) > 0.3) return;
     for (const p of this.pending) {
       if (overlap(c, p) > 0.3) {
-        if (c.score < p.score) Object.assign(p, c);
+        if (c.cls !== p.cls && contains(c, p)) Object.assign(p, c);       // the longer phrase explains it all
+        else if (c.cls !== p.cls && contains(p, c)) { /* keep the longer phrase */ }
+        else if (c.score < p.score) Object.assign(p, c);
         return;
       }
     }

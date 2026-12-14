@@ -81,6 +81,8 @@ Voice counting **only counts the dhikr that is selected, said in the user's voic
 - **Matching:** each phrase heard is compared against your own samples (streaming DTW). It counts phrases run together with no pauses and phrases with an internal pause (*lā ilāha | illallāh*), and can tell calibrated dhikr apart (**Auto-detect**).
 - **Personal rejection boundary:** at setup the app makes "wrong word" decoys from your own samples (reversed and reshuffled: same sounds, wrong order) and keeps its acceptance threshold below them.
 - **No pace or rhythm limits (v0.4):** dhikr can be said fast, slow, drawn out, run together or with pauses. Holding a sound longer costs half as much in matching, and a phrase may last anywhere from ~2.5× shorter to ~2.5× longer than the setup samples. Tested: 2× slower, 2× faster and randomly mixed speeds all counted 100%, with zero false counts.
+- **Dhikr that start the same way (v0.5):** *SubhanAllahi wa bihamdihi* begins with *SubhanAllah*. When both are set up, the app waits a moment after "SubhanAllah" to hear whether the longer phrase follows, then counts the one actually said. Tested: 33/33 *SubhanAllahi wa bihamdihi* counted with SubhanAllah also set up (before this fix: 0/33, all heard as SubhanAllah); plain SubhanAllah unaffected; auto-detect tells them apart 15/15. If only the shorter dhikr is set up, a longer phrase that starts with it counts as the shorter one, so set up both.
+- **Background noise (v0.5):** when the voice stands much less far above the background than it did at setup, the match threshold widens by up to 30%, but anything let in only by that allowance must pass a stricter "not this" check (ratio under 0.6). In loud noise (12 dB SNR) the share of reps counted rose from 51% to 86% across six dhikr, with no extra wrong counts.
 - **Bad samples are caught:** one odd setup sample (a cough, a different word) is dropped automatically; two or more and it asks you to try again.
 - **Whispering:** add whisper samples during setup. Each sample has its own threshold, so normal-voice and whisper samples coexist.
 - **Honest feedback:** if it keeps hearing speech that doesn't match, it says so and offers to add samples or recalibrate.
@@ -107,6 +109,8 @@ python3 tools/make_synthetic.py test-data/synthetic   # needs espeak-ng + numpy
 python3 tools/make_negatives.py test-data/synthetic     # things that must NOT be counted
 npm run eval -- --suite test-data/synthetic
 node tools/eval_strict.mjs test-data/synthetic          # only-the-selected-dhikr test
+python3 tools/make_overlap.py test-data/overlap        # dhikr that start the same way + loud noise
+node tools/eval_overlap.mjs test-data/overlap test-data/synthetic
 ```
 **Measure real accuracy (do this before Sunday):** each teammate records two files on their phone, converted to WAV (`ffmpeg -i in.m4a -ac 1 out.wav`):
 1. `calib.wav`: SubhanAllah 5 times with small pauses.

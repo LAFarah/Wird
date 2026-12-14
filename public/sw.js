@@ -1,5 +1,5 @@
 // Service worker: lets Tasbih open offline. Network-first so new versions show up straight away.
-const CACHE = 'tasbih-v4';
+const CACHE = 'tasbih-v5';
 const SHELL = [
   './', 'index.html', 'manifest.json', 'css/app.css',
   'js/main.js', 'js/ui/dom.js', 'js/ui/sheets.js', 'js/ui/calibrate.js',

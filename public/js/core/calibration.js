@@ -195,7 +195,9 @@ function classModel(id, all, cal, strictness, negatives = [], looseness = 1) {
       const reach = r.nn.filter((d, i) => d <= r.epsT[i]).length / templates.length;
       r.separable = reach >= 0.6;
     } else r.separable = true;
-    return { id, templates, kept, dropped, negatives, ...r, paceMs: cal.paceMs, gapMs: cal.gapMs };
+    // How far the voice stood above the background at setup (older setups: estimated from sensDb).
+    const snrDb = cal.speechDb != null && cal.floorDb != null ? cal.speechDb - cal.floorDb : cal.sensDb ? cal.sensDb / 0.35 : null;
+    return { id, templates, kept, dropped, negatives, ...r, paceMs: cal.paceMs, gapMs: cal.gapMs, snrDb };
   }
 }
 

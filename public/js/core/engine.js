@@ -4,6 +4,9 @@ import { FeatureExtractor, FRAME_MS } from './features.js';
 import { LevelTracker, Segmenter, BurstCounter } from './level.js';
 import { Spotter, dtwCost, bestSubseqCost } from './spotter.js';
 
+// Second-opinion bar for matches let in only by the background-noise allowance.
+const NOISY_VERIFY = 0.6;
+
 export class VoiceEngine {
   /**
    * @param {object} o
@@ -29,6 +32,7 @@ export class VoiceEngine {
     this.segments = [];          // recent speech bursts (to report unmatched speech)
     this.recent = [];            // recent detections
     this.missStreak = 0;
+    this.noiseLoose = [];
     this.setModel(model, activeId, auto);
   }
 
@@ -43,6 +47,7 @@ export class VoiceEngine {
     const active = cls.find((c) => c.id === activeId);
     if (model && (this.auto ? cls.length > 0 : !!active)) {
       this.spotter = new Spotter(cls);
+      this.noiseLoose = cls.map(() => 1);
       const ref = active || cls[0];
       this._applyTiming(ref.paceMs, ref.gapMs);
     } else {
@@ -56,6 +61,20 @@ export class VoiceEngine {
     this.pace = pace;
     this.seg = new Segmenter({ gapFrames: gap });
     this.burst = new BurstCounter({ paceFrames: pace, autoPace: !this.spotter && !!this.settings.autoPace });
+  }
+
+  // Background noise makes every phrase sound a little less like the user's quiet-room samples.
+  // When the voice stands much less far above the background than it did at setup, widen the match
+  // threshold a little (by at most 30%). The second opinion (_verify) must still pass, so other
+  // words and phrases stay out.
+  _adaptToNoise() {
+    const cls = this.model.classes, now = this.level.peak - this.level.floor;
+    const f = cls.map((c) => {
+      if (!c.snrDb || !(c.negatives && c.negatives.length)) return 1; // only with a "not this" guard
+      const deficit = c.snrDb - now;
+      return Math.round((1 + 0.3 * Math.min(1, Math.max(0, (deficit - 10) / 10))) * 50) / 50;
+    });
+    if (f.some((v, i) => v !== this.noiseLoose[i])) { this.noiseLoose = f; this.spotter.setLooseness((ci) => f[ci]); }
   }
 
   updateSettings(s) {
@@ -118,10 +137,14 @@ export class VoiceEngine {
     const voiced = this.seg.inSpeech;
 
     if (this.spotter) {
+      if (t % 20 === 0) this._adaptToNoise();
       const x = this.model.norm(f.c);
       const dets = this.spotter.push(x, t, voiced && !muted);
       for (const d of dets) {
         const v = this._verify(d);
+        // A match that only got in thanks to the noise allowance (score above 1) needs a clearly
+        // stronger second opinion: much closer to the user's dhikr than to anything that isn't it.
+        if (v.ok && d.score > 1 && v.ratio >= Math.min(this.verifyRatio, NOISY_VERIFY)) v.ok = false;
         if (!v.ok) { events.push({ type: 'rejected', id: d.id, score: d.score, ratio: v.ratio, frames: this._rawFrames(d) }); continue; }
         d.ratio = v.ratio;
         this.missStreak = 0;

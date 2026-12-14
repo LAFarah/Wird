@@ -233,6 +233,7 @@ export class Store {
       gapMs: append && prev ? Math.max(prev.gapMs, cal.gapMs) : cal.gapMs,
       sensDb: append && prev ? Math.min(prev.sensDb, cal.sensDb) : cal.sensDb,
       floorDb: cal.floorDb,
+      speechDb: cal.speechDb ?? (append && prev ? prev.speechDb : undefined),
       createdAt: prev && append ? prev.createdAt : cal.createdAt,
       samples: templates.length,
       styles: append && prev ? [...new Set([...(prev.styles || ['normal']), cal.style || 'normal'])] : [cal.style || 'normal'],
