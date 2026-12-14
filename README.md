@@ -7,7 +7,7 @@ An installable web app (PWA) that listens while you cook, clean, drive or work a
 
 **Team:** Liban ([@LAFarah](https://github.com/LAFarah)) and Daran. Built for a Ramadan productivity hackathon over several iterations, and tested with more than 10 family members and friends.
 
-**How it works in a sentence:** each user teaches Tasbih their own voice in a 20-second setup (say the dhikr five times, then a few other phrases so it learns what *not* to count). Every phrase it hears must match their samples, and sound clearly closer to the dhikr than to anything else, before it's counted. Any pace, on the phone, no audio kept.
+**How it works in a sentence:** each user teaches Wird their own voice in a 20-second setup (say the dhikr five times, then a few other phrases so it learns what *not* to count). Every phrase it hears must match their samples, and sound clearly closer to the dhikr than to anything else, before it's counted. Any pace, on the phone, no audio kept.
 
 It was inspired by the popular story of Imam Ahmad and the baker, which has no known classical source and is labelled as such in the app. The app's case for istighfar rests on authentic texts instead (Muslim 2702, Bukhari 6464, Qur'an 71:10–12).
 
