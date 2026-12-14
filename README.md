@@ -9,7 +9,9 @@ An installable web app (PWA) that listens while you cook, clean, drive or work a
 
 **How it works in a sentence:** each user teaches Wird their own voice in a 20-second setup (say the dhikr five times, then a few other phrases so it learns what *not* to count). Every phrase it hears must match their samples, and sound clearly closer to the dhikr than to anything else, before it's counted. Any pace, on the phone, no audio kept.
 
-It was inspired by the popular story of Imam Ahmad and the baker, which has no known classical source and is labelled as such in the app. The app's case for istighfar rests on authentic texts instead (Muslim 2702, Bukhari 6464, Qur'an 71:10–12).
+**Why Ramadan.** Ramadan is the one month of the year when almost every Muslim is trying to do more dhikr, and the verse that prescribes the fast ends with the command to glorify Allah (Qur'an 2:185). It is also when the days are fullest: working while fasting, cooking for iftar, getting up for suhoor, looking after family. Counting on your fingers or a tasbih means stopping what your hands are doing. This app keeps the count while you carry on. Its glossary has a Ramadan section, including the du'a for the last ten nights (Tirmidhi 3513).
+
+**Why the count matters.** The app is built around the sahih hadith of the hundred. The Prophet ﷺ said that whoever says *Lā ilāha illā Allāh, waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ʿalā kulli shayʾin qadīr* a hundred times in a day gets the reward of freeing ten slaves, has a hundred good deeds written and a hundred sins erased, and is protected from Shayṭān until evening (Bukhari 3293, Muslim 2691). Whoever says *SubḥānAllāhi wa biḥamdih* a hundred times a day is forgiven their sins, even if they are like the foam of the sea (Bukhari 6405). The Prophet ﷺ himself sought Allah's forgiveness a hundred times a day (Muslim 2702). The reward is tied to a number, so keeping an accurate count matters, in Ramadan and every other month.
 
 ---
 

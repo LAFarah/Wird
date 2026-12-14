@@ -148,9 +148,10 @@ export function openHistory({ store }) {
 export function openAbout() {
   openSheet({ title: 'About Tasbih', full: true, body: [h('div', { class: 'prose' },
     h('p', {}, 'Tasbih counts your dhikr hands-free, so your hands can stay busy while your tongue stays moist with the remembrance of Allah: cooking, cleaning, driving, walking, working.'),
-    h('h4', {}, 'The story behind it'),
-    h('p', {}, 'The idea comes from a popular story of Imam Ahmad ibn Hanbal and a baker who said istighfar all night while he kneaded dough. The story is widely told but has no known source in the classical biographies, so we share it as a popular story, not as a verified report.'),
-    h('p', {}, 'Its lesson rests on authentic texts: the Prophet ﷺ sought forgiveness a hundred times a day (Sahih Muslim 2702); the deeds most beloved to Allah are the regular ones, even if small (Sahih al-Bukhari 6464); and seeking forgiveness brings rain, wealth and children (Qur’an 71:10–12).'),
+    h('h4', {}, 'Why we built it'),
+    h('p', {}, 'Ramadan is the one month when almost every Muslim is trying to do more dhikr, and the verse that prescribes the fast ends with the command to glorify Allah (Qur’an 2:185). It is also when the days are fullest: working while fasting, cooking for iftar, getting up for suhoor. Tasbih keeps the count, so you don’t have to stop what your hands are doing.'),
+    h('p', {}, 'It is built around the hadith of the hundred. The Prophet ﷺ said that whoever says “La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ‘ala kulli shay’in qadir” a hundred times in a day gets the reward of freeing ten slaves, has a hundred good deeds written and a hundred sins erased, and is protected from Shaytan until evening (Sahih al-Bukhari 3293, Sahih Muslim 2691). Whoever says “SubhanAllahi wa bihamdihi” a hundred times a day is forgiven their sins, even if they are like the foam of the sea (Sahih al-Bukhari 6405). The Prophet ﷺ himself sought Allah’s forgiveness a hundred times a day (Sahih Muslim 2702).'),
+    h('p', {}, 'The reward is tied to a number, so the count matters, in Ramadan and every other month.'),
     h('h4', {}, 'Your privacy'),
     h('p', {}, 'Listening happens entirely on your phone. Audio is analysed in memory a fraction of a second at a time and immediately discarded. It is never recorded, stored or uploaded. Calibration keeps a numeric voice profile (not audio) on this device only. Export or erase it any time.'),
     h('h4', {}, 'Sources'),
