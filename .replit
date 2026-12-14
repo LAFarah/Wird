@@ -1,0 +1,23 @@
+# Replit config for the Tasbih PWA
+run = "python3 server.py"
+entrypoint = "public/index.html"
+modules = ["python-3.12"]
+
+[[ports]]
+localPort = 8000
+externalPort = 80
+
+# Publishing: Static deployment serving ./public
+[deployment]
+deploymentTarget = "static"
+publicDir = "public"
+
+[[deployment.responseHeaders]]
+path = "/sw.js"
+name = "Cache-Control"
+value = "no-cache"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Permissions-Policy"
+value = "microphone=(self)"

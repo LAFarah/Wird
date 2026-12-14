@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tasbih — hands-free dhikr counter</title>
+  <meta name="description" content="Count your dhikr hands-free while you work, cook or drive. Voice counting runs on your phone — audio is never recorded or uploaded.">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tasbih">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="top">
+      <h1 class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14"/><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+        Tasbih
+      </h1>
+      <div class="stats" id="stats">Streak: <b>0d</b> • Today: <b>0</b> • Total: <b>0</b></div>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <div class="pickers">
+      <button class="select" id="pick-dhikr" aria-haspopup="dialog"><span id="pick-label">SubhanAllah</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="select" id="pick-target" aria-haspopup="dialog"><span id="target-label">Target: 33</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+
+    <section class="card counter" id="counter" role="button" tabindex="0" aria-label="Tap to add one">
+      <div class="pattern" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width=".7"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><rect x="31" y="31" width="38" height="38"/><rect x="31" y="31" width="38" height="38" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="13"/></g></svg>
+        <svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width=".7"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="22"/></g></svg>
+      </div>
+      <div class="heard" id="heard"><i></i><span>Listening</span></div>
+      <div class="ar" id="d-ar" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</div>
+      <div class="tr" id="d-tr">SubhanAllah</div>
+      <div class="count" id="d-count" aria-live="polite">0</div>
+      <div class="of" id="d-of">0 of 33</div>
+      <div class="routine-steps" id="d-steps" hidden></div>
+      <div class="hint" id="d-hint">Tap anywhere in this box or enable voice below</div>
+      <div class="progress"><i id="d-prog"></i></div>
+    </section>
+
+    <section class="card" id="controls">
+      <div class="btn-row">
+        <button class="btn primary" id="btn-voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span>Start Voice Counting</span>
+        </button>
+        <button class="btn" id="btn-minus" aria-label="Minus one">−1</button>
+        <button class="btn" id="btn-reset">Reset</button>
+      </div>
+      <div class="meter" id="meter" aria-hidden="true"><i class="peak"></i><i class="lvl"></i><b class="thr"></b></div>
+      <div class="voice-line" id="voice-line"></div>
+      <div class="sliders">
+        <div class="slider">
+          <label for="sl-sens">Sensitivity: <b id="sl-sens-v">Normal</b></label>
+          <input type="range" id="sl-sens" min="0" max="100" step="1">
+        </div>
+        <div class="slider" id="pace-wrap">
+          <label for="sl-pace" id="sl-pace-label">Matching: <b id="sl-pace-v">Balanced</b></label>
+          <input type="range" id="sl-pace" min="0" max="2" step="1">
+        </div>
+      </div>
+      <div id="banner-slot"></div>
+    </section>
+
+    <section class="card" id="session-card">
+      <div class="card-head"><h2>This session</h2><span class="meta" id="sess-meta"></span></div>
+      <div id="sess-table"></div>
+      <div class="session-actions">
+        <button class="btn" id="btn-new-session">New session</button>
+        <button class="btn" id="btn-new-dhikr">New dhikr</button>
+        <button class="btn" id="btn-repeat">Repeat dhikr</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Last 7 days</h2><span class="meta">Phrase total: <b id="week-total">0</b></span></div>
+      <div class="bars" id="bars"></div>
+      <div class="bar-labels" id="bar-labels"></div>
+      <div style="text-align:center;margin-top:10px"><button class="linkish" id="btn-history" style="font-size:13px">Past sessions</button></div>
+    </section>
+
+    <footer class="foot">
+      <div>Audio is processed locally in your browser and never recorded.</div>
+      <div style="font-size:11.5px;opacity:.8">Tasbih <span data-version>v0.4</span></div>
+      <div class="links">
+        <button id="btn-export">Export backup (JSON)</button>
+        <button id="btn-import">Import backup</button>
+        <button id="btn-about">About &amp; sources</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:20px;text-align:center">Tasbih needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

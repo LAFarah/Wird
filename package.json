@@ -1,0 +1,12 @@
+{
+  "name": "tasbih-voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hands-free voice dhikr counter (PWA)",
+  "scripts": {
+    "start": "python3 server.py",
+    "eval": "node tools/eval.mjs",
+    "test": "node tools/run-tests.mjs"
+  }
+}
